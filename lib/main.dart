@@ -67,12 +67,16 @@ class _RecorderPageState extends State<RecorderPage> {
 
   Future<bool> _requestPermissions() async {
     final status = await Permission.microphone.request();
+    if (status.isPermanentlyDenied) {
+      await openAppSettings();
+      return false;
+    }
     return status.isGranted;
   }
 
   Future<void> _startRecording() async {
     if (!await _requestPermissions()) {
-      _showSnackBar('Microphone permission denied');
+      _showSnackBar('Microphone permission denied. Enable it in Settings.');
       return;
     }
     final dir = await getApplicationDocumentsDirectory();
